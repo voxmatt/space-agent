@@ -4,20 +4,20 @@ import SwiftUI
 struct SpaceAgentApp: App {
     @StateObject private var spaceMonitorObserver = SpaceMonitorObserver()
     @StateObject private var settings = SettingsModel()
+    @Environment(\.openSettings) private var openSettings
 
     var body: some Scene {
         MenuBarExtra {
-            SettingsLink {
-                Text("Settings...")
+            Button("Settings") {
+                NSApp.activate(ignoringOtherApps: true)
+                openSettings()
             }
-            .keyboardShortcut(",", modifiers: .command)
 
             Divider()
 
             Button("Quit") {
                 NSApplication.shared.terminate(nil)
             }
-            .keyboardShortcut("q", modifiers: .command)
         } label: {
             // Combine prefix, icon, and number
             let prefixString = settings.prefixString
