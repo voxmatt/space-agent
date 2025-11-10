@@ -7,13 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5E669EDC2EBE70EF00720AB3 /* SpaceAgentApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E669EDB2EBE70EF00720AB3 /* SpaceAgentApp.swift */; };
 		5E8926712EAAE9280039B280 /* Space Agent Icon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 5E8926702EAAE9280039B280 /* Space Agent Icon.icon */; };
-		AA1000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000 /* AppDelegate.swift */; };
+		5EE172752EB968370063B693 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EE172732EB968370063B693 /* SettingsView.swift */; };
 		AA1000000002 /* SpaceMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000020 /* SpaceMonitor.swift */; };
-		AA1000000003 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000030 /* SettingsWindowController.swift */; };
 		AA1000000004 /* AppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000040 /* AppIntents.swift */; };
 		AA1000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA1000000010 /* Assets.xcassets */; };
-		AA1000000006 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = AA1000000011 /* MainMenu.xib */; };
 		AA2000000001 /* SpaceAgentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000000 /* SpaceAgentTests.swift */; };
 		AA2000000002 /* SpaceMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000010 /* SpaceMonitorTests.swift */; };
 		AA2000000004 /* MockCoreGraphicsServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000000030 /* MockCoreGraphicsServices.swift */; };
@@ -30,13 +29,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		5E669EDB2EBE70EF00720AB3 /* SpaceAgentApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceAgentApp.swift; sourceTree = "<group>"; };
 		5E8926702EAAE9280039B280 /* Space Agent Icon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = "Space Agent Icon.icon"; sourceTree = "<group>"; };
-		AA1000000000 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		5EE172732EB968370063B693 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		5EE172742EB968370063B693 /* SpaceAgent.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SpaceAgent.entitlements; sourceTree = "<group>"; };
 		AA1000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		AA1000000011 /* MainMenu.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = MainMenu.xib; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
 		AA1000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA1000000020 /* SpaceMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceMonitor.swift; sourceTree = "<group>"; };
-		AA1000000030 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		AA1000000040 /* AppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntents.swift; sourceTree = "<group>"; };
 		AA1000000101 /* SpaceAgent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpaceAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA2000000000 /* SpaceAgentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceAgentTests.swift; sourceTree = "<group>"; };
@@ -85,12 +84,12 @@
 		AA1000000300 /* SpaceAgent */ = {
 			isa = PBXGroup;
 			children = (
-				AA1000000000 /* AppDelegate.swift */,
+				5E669EDB2EBE70EF00720AB3 /* SpaceAgentApp.swift */,
+				5EE172732EB968370063B693 /* SettingsView.swift */,
+				5EE172742EB968370063B693 /* SpaceAgent.entitlements */,
 				AA1000000020 /* SpaceMonitor.swift */,
-				AA1000000030 /* SettingsWindowController.swift */,
 				AA1000000040 /* AppIntents.swift */,
 				AA1000000010 /* Assets.xcassets */,
-				AA1000000011 /* MainMenu.xib */,
 				AA1000000012 /* Info.plist */,
 			);
 			path = SpaceAgent;
@@ -190,7 +189,6 @@
 			files = (
 				AA1000000005 /* Assets.xcassets in Resources */,
 				5E8926712EAAE9280039B280 /* Space Agent Icon.icon in Resources */,
-				AA1000000006 /* MainMenu.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -208,9 +206,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AA1000000001 /* AppDelegate.swift in Sources */,
+				5EE172752EB968370063B693 /* SettingsView.swift in Sources */,
 				AA1000000002 /* SpaceMonitor.swift in Sources */,
-				AA1000000003 /* SettingsWindowController.swift in Sources */,
+				5E669EDC2EBE70EF00720AB3 /* SpaceAgentApp.swift in Sources */,
 				AA1000000004 /* AppIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -367,10 +365,12 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				DEAD_CODE_STRIPPING = YES;
 				INFOPLIST_FILE = SpaceAgent/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					CoreGraphics,
@@ -389,10 +389,12 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				DEAD_CODE_STRIPPING = YES;
 				INFOPLIST_FILE = SpaceAgent/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					CoreGraphics,
