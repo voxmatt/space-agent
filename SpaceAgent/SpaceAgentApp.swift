@@ -19,12 +19,20 @@ struct SpaceAgentApp: App {
             }
             .keyboardShortcut("q", modifiers: .command)
         } label: {
-            HStack(spacing: 4) {
-                // Show icon based on settings
-                getIconView()
+            // Combine icon and number into a single Text view for better menu bar rendering
+            let iconString = settings.currentIconString
+            let spaceText = spaceMonitorObserver.currentSpace > 0 ? "\(spaceMonitorObserver.currentSpace)" : "?"
 
-                // Show space number or "?"
-                Text(spaceMonitorObserver.currentSpace > 0 ? "\(spaceMonitorObserver.currentSpace)" : "?")
+            if iconString.hasPrefix("sfsymbol:") {
+                // Use SF Symbol with text
+                HStack(spacing: 4) {
+                    let symbolName = iconString.replacingOccurrences(of: "sfsymbol:", with: "")
+                    Image(systemName: symbolName)
+                    Text(spaceText)
+                }
+            } else {
+                // Combine emoji/text icon with space number in single Text view
+                Text(iconString.isEmpty ? spaceText : "\(iconString) \(spaceText)")
             }
         }
 
@@ -38,12 +46,18 @@ struct SpaceAgentApp: App {
     private func getIconView() -> some View {
         let iconString = settings.currentIconString
 
+        // Debug logging
+        let _ = writeToDebugLog("getIconView: iconString = '\(iconString)'", level: .info)
+
         if iconString.hasPrefix("sfsymbol:") {
             let symbolName = iconString.replacingOccurrences(of: "sfsymbol:", with: "")
+            let _ = writeToDebugLog("getIconView: Using SF Symbol '\(symbolName)'", level: .info)
             Image(systemName: symbolName)
         } else if !iconString.isEmpty {
+            let _ = writeToDebugLog("getIconView: Using text icon '\(iconString)'", level: .info)
             Text(iconString)
         } else {
+            let _ = writeToDebugLog("getIconView: Icon string is empty, using EmptyView", level: .info)
             EmptyView()
         }
     }
@@ -56,20 +70,22 @@ class SpaceMonitorObserver: ObservableObject {
     private var monitor: SpaceMonitor?
 
     init() {
+        writeToDebugLog("SpaceMonitorObserver.init() called", level: .info)
+
         // Delay initialization to prevent hanging
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            DispatchQueue.global(qos: .userInitiated).async {
-                let spaceMonitor = SpaceMonitor()
+            writeToDebugLog("Creating SpaceMonitor...", level: .info)
+            // Create SpaceMonitor on main thread so notifications work properly
+            let spaceMonitor = SpaceMonitor()
 
-                DispatchQueue.main.async {
-                    self.monitor = spaceMonitor
-                    self.monitor?.delegate = self
-                    self.currentSpace = spaceMonitor.getCurrentSpaceNumber()
+            self.monitor = spaceMonitor
+            self.monitor?.delegate = self
+            self.currentSpace = spaceMonitor.getCurrentSpaceNumber()
 
-                    // Save to UserDefaults for App Intents
-                    UserDefaults.standard.set(self.currentSpace, forKey: "currentSpaceNumber")
-                }
-            }
+            writeToDebugLog("Initial currentSpace set to: \(self.currentSpace)", level: .info)
+
+            // Save to UserDefaults for App Intents
+            UserDefaults.standard.set(self.currentSpace, forKey: "currentSpaceNumber")
         }
 
         // Listen for settings changes to trigger UI updates
@@ -85,9 +101,14 @@ class SpaceMonitorObserver: ObservableObject {
 
 @MainActor extension SpaceMonitorObserver: SpaceMonitorDelegate {
     func spaceDidChange(to spaceNumber: Int, from previousSpace: Int) {
-        writeToDebugLog("=== Space changed: \(previousSpace) -> \(spaceNumber) ===", level: .info)
+        writeToDebugLog("=== SpaceMonitorObserver.spaceDidChange: \(previousSpace) -> \(spaceNumber) ===", level: .info)
+        writeToDebugLog("Before update: currentSpace = \(currentSpace)", level: .info)
 
+        // Explicitly notify SwiftUI of the change
+        objectWillChange.send()
         currentSpace = spaceNumber
+
+        writeToDebugLog("After update: currentSpace = \(currentSpace)", level: .info)
 
         // Save to UserDefaults for App Intents
         UserDefaults.standard.set(spaceNumber, forKey: "currentSpaceNumber")
