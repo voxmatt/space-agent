@@ -5,6 +5,7 @@ import SwiftUI
 class SettingsModel: ObservableObject {
     @Published var selectedIconOption: IconOption
     @Published var customIconText: String
+    @Published var prefixString: String
     @Published var pollingInterval: Double
     @Published var logLevel: LogLevel
     @Published var enableShortcutTrigger: Bool
@@ -88,6 +89,7 @@ class SettingsModel: ObservableObject {
     private struct Keys {
         static let menuBarIcon = "menuBarIcon"
         static let customIconText = "customIconText"
+        static let prefixString = "prefixString"
         static let pollingInterval = "pollingInterval"
         static let logLevel = "logLevel"
         static let enableShortcutTrigger = "enableShortcutTrigger"
@@ -96,6 +98,7 @@ class SettingsModel: ObservableObject {
 
     static let defaultIconOption = IconOption.astronaut
     static let defaultCustomIconText = ""
+    static let defaultPrefixString = ""
     static let defaultPollingInterval: Double = 15.0
     static let defaultLogLevel = LogLevel.info
     static let defaultEnableShortcutTrigger = false
@@ -134,10 +137,12 @@ class SettingsModel: ObservableObject {
 
         let initialEnableShortcutTrigger = defaults.bool(forKey: Keys.enableShortcutTrigger)
         let initialShortcutName = defaults.string(forKey: Keys.shortcutName) ?? Self.defaultShortcutName
+        let initialPrefixString = defaults.string(forKey: Keys.prefixString) ?? Self.defaultPrefixString
 
         // Assign to stored properties in a simple sequence
         self.selectedIconOption = initialIconOption
         self.customIconText = finalCustomText
+        self.prefixString = initialPrefixString
         self.pollingInterval = initialPollingInterval
         self.logLevel = initialLogLevel
         self.enableShortcutTrigger = initialEnableShortcutTrigger
@@ -157,6 +162,7 @@ class SettingsModel: ObservableObject {
 
         // Also save custom text separately for state restoration
         defaults.set(customIconText, forKey: Keys.customIconText)
+        defaults.set(prefixString, forKey: Keys.prefixString)
 
         defaults.set(pollingInterval, forKey: Keys.pollingInterval)
         defaults.set(logLevel.userDefaultsKey, forKey: Keys.logLevel)
@@ -169,6 +175,7 @@ class SettingsModel: ObservableObject {
     func resetToDefaults() {
         selectedIconOption = Self.defaultIconOption
         customIconText = Self.defaultCustomIconText
+        prefixString = Self.defaultPrefixString
         pollingInterval = Self.defaultPollingInterval
         logLevel = Self.defaultLogLevel
         enableShortcutTrigger = Self.defaultEnableShortcutTrigger
@@ -302,6 +309,11 @@ struct GeneralTab: View {
     var body: some View {
         Form {
             Section {
+                TextField("Prefix Text:", text: $settings.prefixString)
+                    .onChange(of: settings.prefixString) { _, _ in
+                        settings.save()
+                    }
+
                 Picker("Menu Bar Icon:", selection: $settings.selectedIconOption) {
                     ForEach(SettingsModel.IconOption.allCases) { option in
                         IconPickerLabel(option: option).tag(option)
@@ -318,6 +330,10 @@ struct GeneralTab: View {
                             settings.save()
                         }
                 }
+            } footer: {
+                Text("Format: [prefix] [icon] [space number]")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
 
             Section {
