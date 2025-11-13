@@ -1,4 +1,5 @@
 import SwiftUI
+import ServiceManagement
 
 // MARK: - Settings Model
 
@@ -6,6 +7,7 @@ class SettingsModel: ObservableObject {
     @Published var selectedIconOption: IconOption
     @Published var customIconText: String
     @Published var prefixString: String
+    @Published var openAtLogin: Bool
     @Published var pollingInterval: Double
     @Published var logLevel: LogLevel
     @Published var enableShortcutTrigger: Bool
@@ -90,6 +92,7 @@ class SettingsModel: ObservableObject {
         static let menuBarIcon = "menuBarIcon"
         static let customIconText = "customIconText"
         static let prefixString = "prefixString"
+        static let openAtLogin = "openAtLogin"
         static let pollingInterval = "pollingInterval"
         static let logLevel = "logLevel"
         static let enableShortcutTrigger = "enableShortcutTrigger"
@@ -99,6 +102,7 @@ class SettingsModel: ObservableObject {
     static let defaultIconOption = IconOption.astronaut
     static let defaultCustomIconText = ""
     static let defaultPrefixString = ""
+    static let defaultOpenAtLogin = false
     static let defaultPollingInterval: Double = 15.0
     static let defaultLogLevel = LogLevel.info
     static let defaultEnableShortcutTrigger = false
@@ -139,14 +143,24 @@ class SettingsModel: ObservableObject {
         let initialShortcutName = defaults.string(forKey: Keys.shortcutName) ?? Self.defaultShortcutName
         let initialPrefixString = defaults.string(forKey: Keys.prefixString) ?? Self.defaultPrefixString
 
+        // Check actual login item status from system, not just saved preference
+        let actualLoginItemStatus = SMAppService.mainApp.status == .enabled
+        let initialOpenAtLogin = actualLoginItemStatus
+
         // Assign to stored properties in a simple sequence
         self.selectedIconOption = initialIconOption
         self.customIconText = finalCustomText
         self.prefixString = initialPrefixString
+        self.openAtLogin = initialOpenAtLogin
         self.pollingInterval = initialPollingInterval
         self.logLevel = initialLogLevel
         self.enableShortcutTrigger = initialEnableShortcutTrigger
         self.shortcutName = initialShortcutName
+
+        // Sync UserDefaults with actual status
+        if initialOpenAtLogin != defaults.bool(forKey: Keys.openAtLogin) {
+            defaults.set(initialOpenAtLogin, forKey: Keys.openAtLogin)
+        }
     }
 
     var currentIconString: String {
@@ -163,6 +177,7 @@ class SettingsModel: ObservableObject {
         // Also save custom text separately for state restoration
         defaults.set(customIconText, forKey: Keys.customIconText)
         defaults.set(prefixString, forKey: Keys.prefixString)
+        defaults.set(openAtLogin, forKey: Keys.openAtLogin)
 
         defaults.set(pollingInterval, forKey: Keys.pollingInterval)
         defaults.set(logLevel.userDefaultsKey, forKey: Keys.logLevel)
@@ -176,6 +191,7 @@ class SettingsModel: ObservableObject {
         selectedIconOption = Self.defaultIconOption
         customIconText = Self.defaultCustomIconText
         prefixString = Self.defaultPrefixString
+        openAtLogin = Self.defaultOpenAtLogin
         pollingInterval = Self.defaultPollingInterval
         logLevel = Self.defaultLogLevel
         enableShortcutTrigger = Self.defaultEnableShortcutTrigger
@@ -309,6 +325,14 @@ struct GeneralTab: View {
     var body: some View {
         Form {
             Section {
+                Toggle("Open at Login", isOn: $settings.openAtLogin)
+                    .onChange(of: settings.openAtLogin) { _, newValue in
+                        setLoginItemEnabled(newValue)
+                        settings.save()
+                    }
+            }
+
+            Section {
                 TextField("Prefix Text:", text: $settings.prefixString)
                     .onChange(of: settings.prefixString) { _, _ in
                         settings.save()
@@ -361,6 +385,24 @@ struct GeneralTab: View {
             settings.resetToDefaults()
         }
     }
+
+    private func setLoginItemEnabled(_ enabled: Bool) {
+        do {
+            if enabled {
+                if SMAppService.mainApp.status == .enabled {
+                    writeToDebugLog("Login item already enabled", level: .info)
+                } else {
+                    try SMAppService.mainApp.register()
+                    writeToDebugLog("Login item enabled successfully", level: .info)
+                }
+            } else {
+                try SMAppService.mainApp.unregister()
+                writeToDebugLog("Login item disabled successfully", level: .info)
+            }
+        } catch {
+            writeToDebugLog("Failed to update login item status: \(error.localizedDescription)", level: .error)
+        }
+    }
 }
 
 // MARK: - Shortcuts Tab
@@ -370,6 +412,20 @@ struct ShortcutsTab: View {
 
     var body: some View {
         Form {
+            Section {
+                Button("Download Shortcut Template") {
+                    if let url = URL(string: "https://www.icloud.com/shortcuts/2ddcd055212b44ca8858fee03c6edbaa") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+                .buttonStyle(.link)
+            } header: {
+                Text("Shortcut Template")
+            } footer: {
+                Text("This will open the OnSpaceChange shortcut template in your browser. Click 'Add Shortcut' to install it, then enter 'OnSpaceChange' in the field below.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Section {
                 Toggle("Trigger Shortcut on Space Change", isOn: $settings.enableShortcutTrigger)
                     .onChange(of: settings.enableShortcutTrigger) { _, _ in
